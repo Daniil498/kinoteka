@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КИНОТЕКА — Мир кино</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --card: #16161f;
+    --accent: #e8b04b;
+    --text: #f0ede8;
+    --muted: #7a7a9a;
+    --border: rgba(232,176,75,0.15);
+    --glow: rgba(232,176,75,0.25);
+    --sci: #4dabf7;
+    --fantasy: #a78bfa;
+    --comedy: #f9c74f;
+    --action: #ff4d6d;
+    --horror: #51cf66;
+    --cat-color: #e8b04b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 180px;
+    pointer-events: none; z-index: 999; opacity: 0.4;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 48px;
+    background: rgba(10,10,15,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(232,176,75,0.1);
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; text-decoration: none; user-select: none;
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: var(--accent); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+    animation: pulse 3s ease-in-out infinite;
+    transition: transform 0.3s ease;
+  }
+  .logo:hover .logo-icon { transform: rotate(-8deg) scale(1.1); }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 18px var(--glow); }
+    50%      { box-shadow: 0 0 36px rgba(232,176,75,0.45); }
+  }
+  .logo-text { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:4px; color:var(--text); line-height:1; }
+  .logo-sub  { font-size:9px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; margin-top:2px; }
+
+  .header-right { display:flex; align-items:center; gap:24px; font-size:13px; color:var(--muted); letter-spacing:1px; }
+
+  /* ─── BACK BAR ─── */
+  #back-bar {
+    display: none;
+    position: fixed; top: 71px; left: 0; right: 0; z-index: 150;
+    align-items: center; gap: 18px;
+    padding: 10px 48px;
+    background: rgba(10,10,15,0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  #back-bar.visible { display: flex; }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 18px;
+    background: rgba(232,176,75,0.08);
+    border: 1px solid rgba(232,176,75,0.3);
+    border-radius: 6px;
+    color: var(--accent);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .back-btn:hover {
+    background: rgba(232,176,75,0.18);
+    border-color: var(--accent);
+    transform: translateX(-3px);
+    box-shadow: 0 0 16px rgba(232,176,75,0.2);
+  }
+  .back-btn svg { width:14px; height:14px; transition: transform 0.2s; }
+  .back-btn:hover svg { transform: translateX(-3px); }
+
+  .breadcrumb { font-size:12px; color:var(--muted); letter-spacing:1px; }
+  .breadcrumb span { color: var(--cat-color); }
+
+  /* ─── HOME ─── */
+  #home-page { min-height:100vh; display:flex; flex-direction:column; }
+
+  .hero {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:130px 48px 80px;
+    position:relative; overflow:hidden;
+  }
+  .hero-bg {
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(232,176,75,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 80% 70%, rgba(255,77,109,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 20% 80%, rgba(74,171,247,0.05) 0%, transparent 60%);
+  }
+
+  .filmstrip { position:absolute; top:-100%; bottom:0; width:36px; display:flex; flex-direction:column; gap:6px; opacity:0.06; pointer-events:none; animation:stripScroll 20s linear infinite; }
+  .filmstrip.left  { left:60px; }
+  .filmstrip.right { right:60px; animation-direction:reverse; animation-duration:16s; }
+  .filmstrip-frame { width:36px; height:28px; border:1px solid var(--accent); border-radius:2px; flex-shrink:0; }
+  @keyframes stripScroll { 0%{transform:translateY(0)} 100%{transform:translateY(50%)} }
+
+  .hero-eyebrow { font-size:11px; letter-spacing:5px; color:var(--accent); text-transform:uppercase; margin-bottom:24px; opacity:0; animation:fadeUp 0.8s 0.2s ease forwards; }
+  .hero-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(64px,10vw,130px); line-height:0.9; text-align:center; margin-bottom:28px; opacity:0; animation:fadeUp 0.8s 0.4s ease forwards; }
+  .hero-title .line1 { display:block; color:var(--text); }
+  .hero-title .line2 { display:block; -webkit-text-stroke:1.5px var(--accent); color:transparent; }
+  .hero-desc { font-size:15px; color:var(--muted); font-weight:300; letter-spacing:0.5px; margin-bottom:64px; text-align:center; max-width:400px; opacity:0; animation:fadeUp 0.8s 0.6s ease forwards; }
+
+  /* ─── GENRE BUTTONS ─── */
+  .genre-grid { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; max-width:900px; opacity:0; animation:fadeUp 0.8s 0.8s ease forwards; }
+
+  .genre-btn {
+    position:relative; padding:14px 32px;
+    background:var(--bg3); color:var(--text);
+    font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:3px;
+    cursor:pointer; border-radius:4px; overflow:hidden;
+    transition:transform 0.2s ease, box-shadow 0.3s ease, color 0.2s;
+    outline:none; border:1px solid var(--border);
+  }
+  .genre-btn[data-genre="sci"]     { --g:var(--sci); }
+  .genre-btn[data-genre="fantasy"] { --g:var(--fantasy); }
+  .genre-btn[data-genre="comedy"]  { --g:var(--comedy); }
+  .genre-btn[data-genre="action"]  { --g:var(--action); }
+  .genre-btn[data-genre="horror"]  { --g:var(--horror); }
+  .genre-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,var(--g) 0%,transparent 70%); opacity:0; transition:opacity 0.3s ease; }
+  .genre-btn::after  { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--g); transform:scaleX(0); transition:transform 0.3s ease; transform-origin:left; }
+  .genre-btn:hover::before { opacity:0.13; }
+  .genre-btn:hover::after  { transform:scaleX(1); }
+  .genre-btn:hover { transform:translateY(-3px); box-shadow:0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px var(--g); color:var(--g); }
+  .genre-btn:active { transform:translateY(-1px); }
+  .genre-icon { display:inline-block; margin-right:8px; vertical-align:middle; position:relative; top:-1px; }
+
+  /* ─── CATEGORY PAGE ─── */
+  #category-page { display:none; min-height:100vh; padding-top:130px; }
+
+  .cat-header { padding:40px 48px 36px; position:relative; overflow:hidden; }
+  .cat-header::before { content:''; position:absolute; inset:0; opacity:0.07; background:linear-gradient(135deg,var(--cat-color) 0%,transparent 60%); }
+  .cat-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(48px,8vw,100px); line-height:0.9; position:relative; }
+  .cat-title .genre-name { display:block; -webkit-text-stroke:1.5px var(--cat-color); color:transparent; }
+  .cat-count { font-size:12px; color:var(--muted); letter-spacing:3px; text-transform:uppercase; margin-top:14px; position:relative; }
+
+  /* ─── GRID ─── */
+  .movies-section { padding:0 40px 80px; }
+  .movies-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:20px; }
+
+  /* ─── CARD ─── */
+  .movie-card {
+    background:var(--card); border-radius:8px; overflow:hidden;
+    border:1px solid rgba(255,255,255,0.05);
+    cursor:pointer;
+    transition:transform 0.35s cubic-bezier(.34,1.4,.64,1), box-shadow 0.35s ease, border-color 0.3s ease;
+    opacity:0; transform:translateY(30px);
+    animation:cardReveal 0.6s ease forwards;
+    position:relative;
+  }
+  .movie-card:nth-child(1){animation-delay:.05s}
+  .movie-card:nth-child(2){animation-delay:.12s}
+  .movie-card:nth-child(3){animation-delay:.19s}
+  .movie-card:nth-child(4){animation-delay:.26s}
+  .movie-card:nth-child(5){animation-delay:.33s}
+  @keyframes cardReveal { to{opacity:1;transform:translateY(0)} }
+
+  .movie-card:hover {
+    transform:translateY(-10px) scale(1.025);
+    box-shadow:0 28px 56px rgba(0,0,0,0.7), 0 0 0 1px var(--cat-color);
+    border-color:var(--cat-color); z-index:10;
+  }
+
+  .card-shine { position:absolute; top:0; left:-100%; width:60%; height:100%; background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,0.05) 50%,transparent 60%); pointer-events:none; z-index:5; transition:left 0.55s ease; }
+  .movie-card:hover .card-shine { left:150%; }
+
+  .poster-wrap { position:relative; aspect-ratio:2/3; overflow:hidden; background:var(--bg3); }
+  .poster-wrap img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.5s ease; }
+  .movie-card:hover .poster-wrap img { transform:scale(1.08); }
+
+  .poster-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0.1) 50%,transparent 100%); opacity:0; transition:opacity 0.3s ease; display:flex; align-items:flex-end; padding:14px; }
+  .movie-card:hover .poster-overlay { opacity:1; }
+  .overlay-hint { font-size:11px; letter-spacing:2px; color:rgba(255,255,255,0.75); text-transform:uppercase; }
+
+  .rating-badge { position:absolute; top:10px; right:10px; background:var(--cat-color); color:#000; font-weight:700; font-size:11px; padding:3px 8px; border-radius:4px; }
+  .year-badge   { position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.65); color:var(--muted); font-size:10px; padding:3px 8px; border-radius:4px; border:1px solid rgba(255,255,255,0.08); }
+
+  .card-body { padding:14px; }
+  .movie-title { font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:1.5px; margin-bottom:5px; line-height:1.15; transition:color 0.2s; }
+  .movie-card:hover .movie-title { color:var(--cat-color); }
+  .movie-desc { font-size:11px; color:var(--muted); line-height:1.5; margin-bottom:12px; font-weight:300; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+  .watch-btn { width:100%; padding:9px; background:transparent; border:1px solid var(--cat-color); color:var(--cat-color); font-family:'Montserrat',sans-serif; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; border-radius:4px; cursor:pointer; transition:background 0.25s,color 0.25s; }
+  .movie-card:hover .watch-btn { background:var(--cat-color); color:#000; }
+
+  /* ─── MODAL ─── */
+  #modal-overlay {
+    position:fixed; inset:0; z-index:500;
+    background:rgba(0,0,0,0.82);
+    backdrop-filter:blur(10px);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+    opacity:0; pointer-events:none;
+    transition:opacity 0.3s ease;
+  }
+  #modal-overlay.open { opacity:1; pointer-events:all; }
+
+  .modal {
+    background:var(--bg2);
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,0.08);
+    max-width:760px; width:100%;
+    max-height:90vh; overflow-y:auto;
+    position:relative;
+    transform:translateY(32px) scale(0.97);
+    transition:transform 0.38s cubic-bezier(.34,1.4,.64,1);
+    scrollbar-width:thin; scrollbar-color:var(--cat-color) transparent;
+  }
+  #modal-overlay.open .modal { transform:translateY(0) scale(1); }
+
+  .modal-close {
+    position:absolute; top:14px; right:14px; z-index:10;
+    width:34px; height:34px;
+    background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); border-radius:50%;
+    color:var(--muted); font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background 0.2s,color 0.2s,transform 0.25s;
+  }
+  .modal-close:hover { background:rgba(255,77,109,0.15); border-color:#ff4d6d; color:#ff4d6d; transform:rotate(90deg); }
+
+  .modal-top { display:flex; overflow:hidden; border-radius:12px 12px 0 0; min-height:260px; position:relative; }
+
+  .modal-poster { width:190px; flex-shrink:0; object-fit:cover; display:block; }
+
+  .modal-hero-info {
+    flex:1; padding:32px 52px 28px 26px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    background:linear-gradient(to right, rgba(18,18,26,0) 0%, var(--bg2) 45%);
+  }
+  .modal-genre-tag { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--cat-color); margin-bottom:8px; font-weight:700; }
+  .modal-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(26px,4vw,42px); line-height:1; margin-bottom:10px; }
+  .modal-meta { display:flex; gap:10px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+  .badge { font-size:11px; padding:3px 10px; border-radius:20px; font-weight:600; letter-spacing:0.5px; }
+  .badge-rating { background:var(--cat-color); color:#000; }
+  .badge-year, .badge-dur { background:rgba(255,255,255,0.07); color:var(--muted); border:1px solid rgba(255,255,255,0.1); }
+  .modal-desc-short { font-size:13px; color:var(--muted); line-height:1.6; font-weight:300; }
+
+  .modal-body { padding:22px 26px 28px; }
+  .modal-section-title { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.06); }
+
+  .cast-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:10px; margin-bottom:22px; }
+  .cast-card { background:var(--bg3); border-radius:8px; padding:12px 10px; text-align:center; border:1px solid rgba(255,255,255,0.05); transition:border-color 0.2s,transform 0.2s; }
+  .cast-card:hover { border-color:var(--cat-color); transform:translateY(-2px); }
+  .cast-avatar { width:50px; height:50px; border-radius:50%; background:var(--bg2); margin:0 auto 8px; display:flex; align-items:center; justify-content:center; font-size:22px; border:2px solid rgba(255,255,255,0.07); }
+  .cast-name { font-size:11px; font-weight:600; line-height:1.3; margin-bottom:3px; }
+  .cast-role { font-size:10px; color:var(--muted); font-style:italic; }
+
+  .modal-long-desc { font-size:13px; color:rgba(240,237,232,0.72); line-height:1.8; font-weight:300; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  .page-enter { animation:pageIn 0.45s cubic-bezier(.22,1,.36,1) forwards; }
+  .page-exit  { animation:pageOut 0.26s ease forwards; }
+  @keyframes pageIn  { from{opacity:0;transform:translateX(36px)} to{opacity:1;transform:none} }
+  @keyframes pageOut { from{opacity:1;transform:none} to{opacity:0;transform:translateX(-28px)} }
+
+  /* ─── SUBSCRIPTION BLOCK ─── */
+  .sub-block {
+    margin-top: 48px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    opacity: 0; animation: fadeUp 0.8s 1s ease forwards;
+    position: relative; z-index: 2;
+  }
+
+  .sub-label {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .sub-btn {
+    position: relative;
+    padding: 16px 48px;
+    background: linear-gradient(135deg, #e8b04b 0%, #f5c842 50%, #e8b04b 100%);
+    background-size: 200% 200%;
+    border: none; border-radius: 6px;
+    color: #0a0a0f;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 4px;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s ease;
+    overflow: hidden;
+    animation: gradShift 3s ease-in-out infinite;
+  }
+
+  @keyframes gradShift {
+    0%,100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+
+  .sub-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.25) 50%, transparent 60%);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+  .sub-btn:hover::before { transform: translateX(100%); }
+
+  .sub-btn:hover {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 16px 48px rgba(232,176,75,0.5), 0 0 0 2px rgba(232,176,75,0.4);
+  }
+  .sub-btn:active { transform: translateY(-1px) scale(1.01); }
+
+  .sub-price {
+    font-size: 11px; color: var(--muted); letter-spacing: 1px;
+  }
+  .sub-price strong { color: var(--accent); font-weight: 700; }
+
+  /* ─── PAYMENT PAGE ─── */
+  #payment-page {
+    display: none;
+    min-height: 100vh;
+    padding-top: 110px;
+    align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+
+  .payment-wrap {
+    max-width: 520px; width: 100%;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .payment-header { margin-bottom: 36px; text-align: center; }
+
+  .payment-eyebrow {
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+  }
+
+  .payment-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 6vw, 60px);
+    line-height: 1; color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .payment-sub {
+    font-size: 13px; color: var(--muted); font-weight: 300;
+  }
+
+  .price-badge {
+    display: inline-flex; align-items: baseline; gap: 4px;
+    background: linear-gradient(135deg, rgba(232,176,75,0.15), rgba(232,176,75,0.05));
+    border: 1px solid rgba(232,176,75,0.3);
+    border-radius: 8px; padding: 12px 24px;
+    margin: 20px auto 32px;
+  }
+  .price-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px; color: var(--accent); line-height: 1;
+  }
+  .price-cur { font-size: 22px; color: var(--accent); font-weight: 700; }
+  .price-per { font-size: 12px; color: var(--muted); align-self: flex-end; margin-bottom: 6px; }
+
+  .payment-methods-title {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px; text-align: center;
+  }
+
+  .payment-methods {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-bottom: 24px;
+  }
+
+  .pay-card {
+    background: var(--bg3);
+    border: 2px solid rgba(255,255,255,0.06);
+    border-radius: 10px; padding: 18px 14px;
+    cursor: pointer; text-align: center;
+    transition: border-color 0.25s, transform 0.25s cubic-bezier(.34,1.56,.64,1), box-shadow 0.25s, background 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .pay-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--pc, transparent) 0%, transparent 70%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .pay-card:hover::before { opacity: 0.08; }
+
+  .pay-card:hover {
+    border-color: var(--pc, var(--accent));
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4), 0 0 0 1px var(--pc, var(--accent));
+    background: var(--bg2);
+  }
+
+  .pay-card.selected {
+    border-color: var(--pc, var(--accent));
+    background: var(--bg2);
+    box-shadow: 0 0 0 2px var(--pc, var(--accent)), 0 12px 32px rgba(0,0,0,0.3);
+  }
+
+  .pay-card.selected::after {
+    content: '✓';
+    position: absolute; top: 8px; right: 10px;
+    font-size: 12px; font-weight: 700;
+    color: var(--pc, var(--accent));
+  }
+
+  .pay-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+
+  .pay-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px; letter-spacing: 2px;
+    color: var(--text); margin-bottom: 3px;
+  }
+
+  .pay-desc { font-size: 10px; color: var(--muted); }
+
+  /* SBP */
+  .pay-card[data-method="sbp"]  { --pc: #1e90ff; }
+  .pay-card[data-method="visa"] { --pc: #1a56b0; }
+  .pay-card[data-method="mir"]  { --pc: #00a651; }
+  .pay-card[data-method="mc"]   { --pc: #eb001b; }
+
+  .pay-submit {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #f5c842);
+    border: none; border-radius: 8px;
+    color: #0a0a0f;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; letter-spacing: 3px;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s, opacity 0.3s;
+    opacity: 0.4; pointer-events: none;
+    position: relative; overflow: hidden;
+  }
+  .pay-submit.active {
+    opacity: 1; pointer-events: all;
+  }
+  .pay-submit.active:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 40px rgba(232,176,75,0.45);
+  }
+  .pay-submit.active:active { transform: translateY(-1px); }
+
+  .pay-submit::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%);
+    transform: translateX(-100%); transition: transform 0.5s ease;
+  }
+  .pay-submit.active:hover::before { transform: translateX(100%); }
+
+  .pay-secure {
+    text-align: center; margin-top: 14px;
+    font-size: 11px; color: var(--muted); letter-spacing: 1px;
+  }
+  .pay-secure span { color: #51cf66; margin-right: 5px; }
+
+  /* success modal */
+  #success-overlay {
+    position: fixed; inset: 0; z-index: 600;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  #success-overlay.open { opacity: 1; pointer-events: all; }
+
+  .success-box {
+    background: var(--bg2);
+    border: 1px solid rgba(81,207,102,0.3);
+    border-radius: 16px; padding: 48px 40px;
+    text-align: center; max-width: 380px; width: 90%;
+    transform: scale(0.9); transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+  }
+  #success-overlay.open .success-box { transform: scale(1); }
+
+  .success-icon {
+    font-size: 64px; margin-bottom: 20px; display: block;
+    animation: popIn 0.6s 0.2s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
+
+  .success-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; letter-spacing: 2px;
+    color: #51cf66; margin-bottom: 10px;
+  }
+  .success-sub { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 28px; }
+
+  .success-close {
+    padding: 12px 32px;
+    background: #51cf66; border: none; border-radius: 6px;
+    color: #0a0a0f; font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; letter-spacing: 2px; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .success-close:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(81,207,102,0.4); }
+
+  /* ─── FOOTER ─── */
+  footer { text-align:center; padding:28px; color:var(--muted); font-size:11px; letter-spacing:2px; border-top:1px solid rgba(255,255,255,0.04); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width:1200px) { .movies-grid{grid-template-columns:repeat(4,1fr)} }
+  @media (max-width:900px) {
+    header,#back-bar{padding-left:24px;padding-right:24px}
+    .hero{padding:110px 24px 60px}
+    .cat-header{padding:36px 24px 28px}
+    .movies-section{padding:0 18px 60px}
+    .movies-grid{grid-template-columns:repeat(3,1fr);gap:14px}
+    .modal-poster{width:140px}
+  }
+  @media (max-width:640px) {
+    .header-right{display:none}
+    .movies-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+    .genre-btn{padding:11px 20px;font-size:17px}
+    .hero-desc{display:none}
+    .modal-top{flex-direction:column}
+    .modal-poster{width:100%;height:210px}
+    .modal-hero-info{background:none;padding:18px 18px 14px}
+  }
+  @media (max-width:420px) { .movies-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#" onclick="event.preventDefault();goHome()">
+    <div class="logo-icon">🎬</div>
+    <div>
+      <div class="logo-text">КИНОТЕКА</div>
+      <div class="logo-sub">Premium Cinema</div>
+    </div>
+  </a>
+  <div class="header-right">
+    <span>HD · 4K</span>
+    <span style="color:var(--accent)">● ОНЛАЙН</span>
+  </div>
+</header>
+
+<div id="back-bar">
+  <button class="back-btn" onclick="goHome()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    Все жанры
+  </button>
+  <span class="breadcrumb">Кинотека &rsaquo; <span id="breadcrumb-name"></span></span>
+</div>
+
+<div id="home-page">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="filmstrip left">
+      <div class="filmstrip-frame"></div><div class="filmstrip-frame"></div><div class="filmstrip-frame"></div>
+      <div class="filmstrip-frame"></div><div class="filmstrip-frame"></div><div class="filmstrip-frame"></div>
+      <div class="filmstrip-frame"></div><div class="filmstrip-frame"></div><div class="filmstrip-frame"></div>
+      <div class="filmstrip-frame"></div><div class="filmstrip-frame"></div><div class="filmstrip-frame"></div>
+    </div>
+    <div class="filmstrip right">
+      <div class="filmstrip-frame"></div><div class="filmstrip-frame"></div><div class="filmstrip-frame"></div>
+      <div class="filmstrip-frame"></div><div class="filmstrip-frame"></div><div class="filmstrip-frame"></div>
+      <div class="filmstrip-frame"></div><div class="filmstrip-frame"></div><div class="filmstrip-frame"></div>
+      <div class="filmstrip-frame"></div><div class="filmstrip-frame"></div><div class="filmstrip-frame"></div>
+    </div>
+    <div class="hero-eyebrow">▶ Твой личный кинозал</div>
+    <h1 class="hero-title"><span class="line1">Мир</span><span class="line2">Кино</span></h1>
+    <p class="hero-desc">25 шедевров в 5 жанрах. Выбери своё настроение.</p>
+    <div class="genre-grid">
+      <button class="genre-btn" data-genre="sci"     onclick="openCategory('sci')">    <span class="genre-icon">🚀</span>Фантастика</button>
+      <button class="genre-btn" data-genre="fantasy" onclick="openCategory('fantasy')"><span class="genre-icon">🧙</span>Фэнтези</button>
+      <button class="genre-btn" data-genre="comedy"  onclick="openCategory('comedy')"> <span class="genre-icon">😄</span>Комедия</button>
+      <button class="genre-btn" data-genre="action"  onclick="openCategory('action')"> <span class="genre-icon">💥</span>Боевики</button>
+      <button class="genre-btn" data-genre="horror"  onclick="openCategory('horror')"> <span class="genre-icon">👁</span>Ужасы</button>
+    </div>
+
+    <div class="sub-block">
+      <div class="sub-label">✦ Безлимитный доступ ко всем фильмам</div>
+      <button class="sub-btn" onclick="openPayment()">🎬 Оформить подписку</button>
+      <div class="sub-price">Всего <strong>99 ₽/месяц</strong> · Отмена в любой момент</div>
+    </div>
+  </div>
+</div>
+
+<div id="category-page">
+  <div class="cat-header">
+    <div class="cat-title">
+      <span>Жанр</span>
+      <span class="genre-name" id="cat-title-name"></span>
+    </div>
+    <div class="cat-count" id="cat-count"></div>
+  </div>
+  <div class="movies-section">
+    <div class="movies-grid" id="movies-grid"></div>
+  </div>
+</div>
+
+<div id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-top">
+      <img class="modal-poster" id="m-poster" src="" alt="">
+      <div class="modal-hero-info">
+        <div class="modal-genre-tag" id="m-genre"></div>
+        <div class="modal-title"     id="m-title"></div>
+        <div class="modal-meta">
+          <span class="badge badge-rating" id="m-rating"></span>
+          <span class="badge badge-year"   id="m-year"></span>
+          <span class="badge badge-dur"    id="m-duration"></span>
+        </div>
+        <div class="modal-desc-short" id="m-desc-short"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section-title">В ролях</div>
+      <div class="cast-grid" id="m-cast"></div>
+      <div class="modal-section-title">О фильме</div>
+      <div class="modal-long-desc" id="m-desc-long"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT PAGE -->
+<div id="payment-page" style="display:none;min-height:100vh;padding-top:110px;">
+  <div style="max-width:520px;width:100%;margin:0 auto;padding:0 24px 80px;">
+    <button class="back-btn" style="margin-bottom:28px" onclick="closePayment()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Назад
+    </button>
+    <div class="payment-header">
+      <div class="payment-eyebrow">🔐 Безопасная оплата</div>
+      <div class="payment-title">Подписка Кинотека</div>
+      <div class="payment-sub">Полный доступ ко всем 25 фильмам и новинкам</div>
+      <div style="display:flex;justify-content:center;margin:20px 0 32px">
+        <div class="price-badge"><span class="price-num">99</span><span class="price-cur">₽</span><span class="price-per">/ месяц</span></div>
+      </div>
+    </div>
+    <div class="payment-methods-title">Выберите способ оплаты</div>
+    <div class="payment-methods">
+      <div class="pay-card" data-method="sbp" onclick="selectMethod(this)"><span class="pay-icon">⚡</span><div class="pay-name">СБП</div><div class="pay-desc">Система быстрых платежей</div></div>
+      <div class="pay-card" data-method="visa" onclick="selectMethod(this)"><span class="pay-icon">💳</span><div class="pay-name">Visa</div><div class="pay-desc">Банковская карта Visa</div></div>
+      <div class="pay-card" data-method="mir" onclick="selectMethod(this)"><span class="pay-icon">🏦</span><div class="pay-name">Мир</div><div class="pay-desc">Национальная карта Мир</div></div>
+      <div class="pay-card" data-method="mc" onclick="selectMethod(this)"><span class="pay-icon">🔴</span><div class="pay-name">Mastercard</div><div class="pay-desc">Банковская карта Mastercard</div></div>
+    </div>
+    <button class="pay-submit" id="pay-submit-btn" onclick="submitPayment()">Оплатить 99 ₽</button>
+    <div class="pay-secure"><span>🔒</span> Данные защищены · SSL шифрование</div>
+  </div>
+</div>
+<div id="success-overlay"><div class="success-box"><span class="success-icon">🎉</span><div class="success-title">Оплата прошла!</div><div class="success-sub">Добро пожаловать в Кинотеку Премиум. Приятного просмотра!</div><button class="success-close" onclick="closeSuccess()">На главную</button></div></div>
+<footer>© 2025 КИНОТЕКА &nbsp;·&nbsp; Все права защищены &nbsp;·&nbsp; 18+</footer>
+
+<script>
+const GENRES = {
+  sci: {
+    name:'Фантастика', color:'#4dabf7',
+    movies:[
+      { title:'Интерстеллар', year:2014, rating:'9.3', duration:'169 мин',
+        img:'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
+        desc:'Команда астронавтов отправляется сквозь червоточину в поисках нового дома для человечества.',
+        longDesc:'Когда засуха угрожает существованию человечества, бывший пилот НАСА Купер вместе с командой учёных отправляется в путешествие сквозь червоточину вблизи Сатурна. На другой стороне — три потенциально пригодные для жизни планеты. Каждый час у одной из них равен семи годам на Земле. Кристофер Нолан создал эпос о любви, жертве и природе времени.',
+        cast:[{name:'Мэттью МакКонахи',role:'Купер',e:'👨‍🚀'},{name:'Энн Хэтэуэй',role:'Амелия Брэнд',e:'👩‍🔬'},{name:'Джессика Честейн',role:'Мёрф (взросл.)',e:'👩‍💻'},{name:'Майкл Кейн',role:'Профессор Брэнд',e:'👴'},{name:'Мэтт Дэймон',role:'Доктор Манн',e:'🧑‍🚀'}]},
+      { title:'Матрица', year:1999, rating:'9.0', duration:'136 мин',
+        img:'https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg',
+        desc:'Хакер узнаёт, что реальность — это симуляция, и становится частью восстания машин.',
+        longDesc:'Томас Андерсон — программист днём и хакер по ночам. Морфеус предлагает ему выбор: синяя таблетка — и жизнь продолжится как обычно, красная — и он узнает правду о том, что мир, который он знал, — это иллюзия. Революционный фильм сестёр Вачовски изменил кинематограф навсегда.',
+        cast:[{name:'Киану Ривз',role:'Нео / Томас Андерсон',e:'🕶️'},{name:'Лоуренс Фишберн',role:'Морфеус',e:'🧔'},{name:'Кэрри-Энн Мосс',role:'Тринити',e:'👩‍💻'},{name:'Хьюго Уивинг',role:'Агент Смит',e:'🕴️'},{name:'Джо Пантольяно',role:'Сайфер',e:'😈'}]},
+      { title:'Дюна', year:2021, rating:'8.7', duration:'155 мин',
+        img:'https://image.tmdb.org/t/p/w500/d5NXSklXo0qyIYkgV94XAgMIckC.jpg',
+        desc:'Пол Атрейдес возглавляет свой народ в войне за пустынную планету с бесценными ресурсами.',
+        longDesc:'Пол Атрейдес — юный наследник великого дома — отправляется на опасную планету Арракис, единственный источник самого ценного вещества во Вселенной. Предательство, гибель семьи и бесконечные пески. Но Арракис скрывает нечто большее — пророчество, способное изменить галактику.',
+        cast:[{name:'Тимоте Шаламе',role:'Пол Атрейдес',e:'👑'},{name:'Зендея',role:'Чани',e:'🏜️'},{name:'Ребекка Фергюсон',role:'Леди Джессика',e:'👸'},{name:'Оскар Айзек',role:'Герцог Лето',e:'⚔️'},{name:'Джош Бролин',role:'Гурни Халлек',e:'🗡️'}]},
+      { title:'Прибытие', year:2016, rating:'8.6', duration:'116 мин',
+        img:'https://image.tmdb.org/t/p/w500/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg',
+        desc:'Лингвист пытается наладить контакт с инопланетными кораблями, прибывшими на Землю.',
+        longDesc:'Двенадцать кораблей зависли над разными точками планеты. Лингвист Луиза Бэнкс получает задание — расшифровать язык пришельцев. Чем глубже она погружается в него, тем сильнее меняется её восприятие времени. Философская фантастика Дени Вильнёва о природе потери и выбора.',
+        cast:[{name:'Эми Адамс',role:'Луиза Бэнкс',e:'🎓'},{name:'Джереми Реннер',role:'Ян Доннелли',e:'🔭'},{name:'Форест Уитакер',role:'Полковник Вебер',e:'🎖️'},{name:'Майкл Стулбарг',role:'Агент Хальперн',e:'🕵️'},{name:'Мания Акбари',role:'Генерал Шамс',e:'🪖'}]},
+      { title:'Гравитация', year:2013, rating:'7.9', duration:'91 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BNjE5MzYwMzYxMF5BMl5BanBnXkFtZTcwOTk4MTk0OQ@@._V1_FMjpg_UX500_.jpg',
+        desc:'Инженер и астронавт застряли в открытом космосе после разрушения шаттла.',
+        longDesc:'Во время выхода в открытый космос шаттл уничтожен облаком обломков. Доктор Стоун и ветеран Ковальски одни в безмолвии без связи с Землёй. Запас кислорода тает. Альфонсо Куарон снял гимн человеческой воле к жизни почти без диалогов.',
+        cast:[{name:'Сандра Буллок',role:'Доктор Райан Стоун',e:'👩‍🚀'},{name:'Джордж Клуни',role:'Мэтт Ковальски',e:'🧑‍🚀'},{name:'Эд Харрис',role:'Голос ЦУПа',e:'📡'},{name:'Орто Игнатьюссен',role:'Шэррифф',e:'🛸'},{name:'Базиль Иватту',role:'Команда',e:'🔧'}]},
+    ]
+  },
+  fantasy: {
+    name:'Фэнтези', color:'#a78bfa',
+    movies:[
+      { title:'Властелин колец: Братство', year:2001, rating:'9.1', duration:'178 мин',
+        img:'https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg',
+        desc:'Молодой хоббит Фродо несёт Единое Кольцо через Средиземье, чтобы уничтожить его в огне.',
+        longDesc:'Волшебник Гэндальф раскрывает хоббиту Фродо Бэггинсу, что унаследованное им кольцо — Единое Кольцо Саурона. Фродо и восемь союзников отправляются на гору Роковой Огонь. Питер Джексон перенёс шедевр Толкина на экран с беспрецедентным масштабом.',
+        cast:[{name:'Элайджа Вуд',role:'Фродо Бэггинс',e:'🧝'},{name:'Иэн МакКеллен',role:'Гэндальф',e:'🧙'},{name:'Вигго Мортенсен',role:'Арагорн',e:'⚔️'},{name:'Орландо Блум',role:'Леголас',e:'🏹'},{name:'Кейт Бланшетт',role:'Галадриэль',e:'👸'}]},
+      { title:'Гарри Поттер и философский камень', year:2001, rating:'8.5', duration:'152 мин',
+        img:'https://image.tmdb.org/t/p/w500/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg',
+        desc:'Мальчик-волшебник делает первые шаги в мире магии в стенах школы Хогвартс.',
+        longDesc:'Гарри Поттер жил в чулане у злобных тётки и дяди, не зная, что он — знаменитый волшебник. В день рождения приходит письмо из Хогвартса. Дружба, Квиддич и тайна философского камня. Крис Коламбус бережно воссоздал волшебную вселенную Роулинг.',
+        cast:[{name:'Дэниел Рэдклифф',role:'Гарри Поттер',e:'⚡'},{name:'Эмма Уотсон',role:'Гермиона Грейнджер',e:'📚'},{name:'Руперт Гринт',role:'Рон Уизли',e:'♟️'},{name:'Ричард Харрис',role:'Дамблдор',e:'🧙'},{name:'Алан Рикман',role:'Северус Снейп',e:'🧪'}]},
+      { title:'Ведьмак', year:2019, rating:'8.2', duration:'~60 мин/эп.',
+        img:'https://image.tmdb.org/t/p/w500/7vjaCdMw15FEbXyLQTVa04URsPm.jpg',
+        desc:'Охотник на монстров Геральт из Ривии борется за место в мире, где люди страшнее тварей.',
+        longDesc:'Геральт из Ривии — мутант-ведьмак, тренированный убивать монстров. Судьба сводит его с принцессой Цирилла и колдуньей Йеннифэр. Три судьбы переплетаются в нелинейном повествовании. Сериал основан на цикле польского писателя Анджея Сапковского.',
+        cast:[{name:'Генри Кавилл',role:'Геральт из Ривии',e:'🗡️'},{name:'Аня Чалотра',role:'Йеннифэр',e:'🔮'},{name:'Фрейя Аллан',role:'Цирилла',e:'👑'},{name:'Джои Батей',role:'Лютик',e:'🎵'},{name:'Мими Ндивени',role:'Фрингилла',e:'✨'}]},
+      { title:'Хроники Нарнии', year:2005, rating:'7.8', duration:'143 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BMTc2NTMxNTM2OV5BMl5BanBnXkFtZTcwMzA5MDIzMw@@._V1_FMjpg_UX500_.jpg',
+        desc:'Четверо детей попадают в волшебный мир через старый платяной шкаф.',
+        longDesc:'Во время Второй мировой войны четверо детей — Питер, Сьюзен, Эдмунд и Люси — обнаруживают за платяным шкафом заснеженную Нарнию. Мир, где говорящие звери томятся под властью Белой Колдуньи. Лев Аслан ждёт исполнения пророчества.',
+        cast:[{name:'Тильда Суинтон',role:'Белая Колдунья',e:'❄️'},{name:'Джорджи Хенли',role:'Люси Певенси',e:'🦁'},{name:'Скандар Кейнс',role:'Эдмунд',e:'⚔️'},{name:'Уильям Моузли',role:'Питер',e:'🛡️'},{name:'Лайэм Нисон',role:'Аслан (голос)',e:'🦁'}]},
+      { title:'Шрек', year:2001, rating:'8.4', duration:'90 мин',
+        img:'https://image.tmdb.org/t/p/w500/iB64vpL3dIObOtMZgX3RqdVdQDc.jpg',
+        desc:'Зелёный огр отправляется спасать принцессу вместе с болтливым Осликом.',
+        longDesc:'Шрек — угрюмый великан, мечтающий о покое. Лорд Фаркуад выселяет сказочных существ в его болото. Чтобы вернуть его, Шреку нужно спасти принцессу Фиону. DreamWorks создала революционный фильм, пересмотревший все сказочные клише.',
+        cast:[{name:'Майк Майерс',role:'Шрек (голос)',e:'👹'},{name:'Эдди Мёрфи',role:'Ослик (голос)',e:'🫏'},{name:'Кэмерон Диас',role:'Принцесса Фиона (голос)',e:'👸'},{name:'Джон Литгоу',role:'Лорд Фаркуад (голос)',e:'🤴'},{name:'Конрад Вернон',role:'Пряничный человечек',e:'🍪'}]},
+    ]
+  },
+  comedy: {
+    name:'Комедия', color:'#f9c74f',
+    movies:[
+      { title:'Один дома', year:1990, rating:'8.2', duration:'103 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BMWI1ZjdhNWMtNWExMC00YzkyLWI5ZWMtNWNlZTg5ODNiNGFhXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_FMjpg_UX500_.jpg',
+        desc:'Восьмилетний мальчик остаётся один дома и защищает его от двух незадачливых воров.',
+        longDesc:'Семья МакКалистер случайно оставляет дома восьмилетнего Кевина, уезжая в Париж на Рождество. Двое грабителей обходят квартал — и встречают изощрённые ловушки. Классика рождественской комедии от Джона Хьюза.',
+        cast:[{name:'Маколей Калкин',role:'Кевин МакКалистер',e:'😱'},{name:'Джо Пеши',role:'Гарри',e:'🦹'},{name:'Дэниел Стерн',role:'Марв',e:'🤡'},{name:'Кэтрин О\'Хара',role:'Мама Кевина',e:'👩'},{name:'Джон Херд',role:'Папа Кевина',e:'👨'}]},
+      { title:'Большой Лебовски', year:1998, rating:'8.5', duration:'117 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BZjFiZGRlMTctOGMzYy00NWZhLWEwMDYtNDJlZTNhNWRmNzU0XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_FMjpg_UX500_.jpg',
+        desc:'Ленивый любитель боулинга оказывается втянут в цепочку нелепых событий из-за ошибки.',
+        longDesc:'Джефф Лебовски, известный как Чувак, живёт спокойно: боулинг и ничегонеделание. Но двое головорезов путают его с богатым тёзкой. Чувак оказывается втянутым в похищение, арт-тусовки и нигилистов. Абсурдный нуар-комедийный культ братьев Коэн.',
+        cast:[{name:'Джефф Бриджес',role:'Чувак / Лебовски',e:'🎳'},{name:'Джон Гудман',role:'Уолтер',e:'🔫'},{name:'Стив Бушеми',role:'Донни',e:'😶'},{name:'Джулианна Мур',role:'Мод Лебовски',e:'🎨'},{name:'Ф. С. Хоффман',role:'Брандт',e:'🤵'}]},
+      { title:'Крамер против Крамера', year:1979, rating:'8.2', duration:'105 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BODQwMzY1MjU3OV5BMl5BanBnXkFtZTgwNDQ3NzU2MTE@._V1_FMjpg_UX500_.jpg',
+        desc:'После ухода жены отец учится воспитывать сына сам — история трогательная и смешная.',
+        longDesc:'Успешный рекламщик Тед Крамер живёт работой. Его жена устала и уходит, оставив маленького Билли. Тед учится быть отцом. Когда жена возвращается и подаёт на опеку — начинается судебная битва. 5 «Оскаров», классика человечного кино.',
+        cast:[{name:'Дастин Хоффман',role:'Тед Крамер',e:'👨‍💼'},{name:'Мерил Стрип',role:'Джоанна Крамер',e:'👩‍⚖️'},{name:'Джастин Генри',role:'Билли Крамер',e:'👦'},{name:'Джейн Александер',role:'Маргарет',e:'🤝'},{name:'Говард Дафф',role:'Джон Шокрофт',e:'⚖️'}]},
+      { title:'Игра на понижение', year:2015, rating:'8.2', duration:'130 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BNDc4MThhN2EtZjMxZS00NTk4LWI0ZWItMjFiN2M5NzAyNzM2XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_FMjpg_UX500_.jpg',
+        desc:'Трейдеры предсказывают крах ипотечного рынка 2008 года и решают сыграть против системы.',
+        longDesc:'Несколько аутсайдеров с Уолл-стрит осознали, что американский ипотечный рынок — мыльный пузырь. Они решают сыграть против системы и заработать на крупнейшем кризисе в истории. Острая сатира Адама МакКея с объяснением финансовых понятий через Марго Робби в ванне.',
+        cast:[{name:'Кристиан Бэйл',role:'Майкл Бёрри',e:'🧿'},{name:'Стив Карелл',role:'Марк Баум',e:'😠'},{name:'Райан Гослинг',role:'Джаред Веннет',e:'💰'},{name:'Брэд Питт',role:'Бен Рикерт',e:'🕶️'},{name:'Марго Робби',role:'Камео',e:'🛁'}]},
+      { title:'Достать ножи', year:2019, rating:'8.1', duration:'130 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BMGUwZjliMTAtNzAxZi00MWNiLWE2NzgtZGUxZGM0ZWMwMDdiXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_FMjpg_UX500_.jpg',
+        desc:'Гибель известного детективщика собирает всю его дисфункциональную семью на расследование.',
+        longDesc:'Знаменитый автор детективов Харлан Тромби найден мёртвым. Всё указывает на самоубийство, но частный сыщик Бенуа Блан подозревает иное. Вся семья под подозрением. Остроумный детективный ужин Райана Джонсона с неожиданными поворотами.',
+        cast:[{name:'Дэниел Крейг',role:'Бенуа Блан',e:'🔍'},{name:'Ана де Армас',role:'Марта Кабрера',e:'💊'},{name:'Крис Эванс',role:'Рэнсом Дроймас',e:'😏'},{name:'Джейми Ли Кёртис',role:'Линда',e:'👩‍💼'},{name:'К. Пламмер',role:'Харлан Тромби',e:'✒️'}]},
+    ]
+  },
+  action: {
+    name:'Боевики', color:'#ff4d6d',
+    movies:[
+      { title:'Джон Уик', year:2014, rating:'9.0', duration:'101 мин',
+        img:'https://image.tmdb.org/t/p/w500/fZPSd91yGE9fCcCe6OoQr6E3Bev.jpg',
+        desc:'Бывший наёмный убийца мстит мафии, убившей его щенка — последнее воспоминание о жене.',
+        longDesc:'Джон Уик — легендарный убийца, завязавший ради любви. После смерти жены её последний подарок — щенок — единственная нить с прошлым. Когда сын мафиози убивает пса и угоняет машину, Уик возвращается. Весь преступный мир затихает.',
+        cast:[{name:'Киану Ривз',role:'Джон Уик',e:'🔫'},{name:'Майкл Найквист',role:'Вигго Тарасов',e:'🦹'},{name:'Альфи Аллен',role:'Йооф Тарасов',e:'😱'},{name:'Вильям Дефо',role:'Маркус',e:'🎯'},{name:'Иэн МакШейн',role:'Уинстон',e:'🎩'}]},
+      { title:'Безумный Макс: Дорога ярости', year:2015, rating:'9.2', duration:'120 мин',
+        img:'https://image.tmdb.org/t/p/w500/8tZYtuWezp8JbcsvHYO0O46tFbo.jpg',
+        desc:'В постапокалипсисе Макс и Фуриоса прорываются сквозь пустыню в погоне за свободой.',
+        longDesc:'Мир — выжженная пустыня. Фуриоса решается на побег с жёнами Бессмертного Джо через пески к мифической Зелёной Земле. Джордж Миллер снял один из величайших экшн-фильмов: почти без CGI, с ошеломляющими трюками и феминистским посылом.',
+        cast:[{name:'Том Харди',role:'Макс Рокатански',e:'🏜️'},{name:'Шарлиз Терон',role:'Фуриоса',e:'💪'},{name:'Николас Холт',role:'Накс',e:'🚗'},{name:'Хью Кияс-Бёрн',role:'Бессмертный Джо',e:'💀'},{name:'Зои Кравиц',role:'Тёплая Кровь',e:'👁️'}]},
+      { title:'Начало', year:2010, rating:'9.1', duration:'148 мин',
+        img:'https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg',
+        desc:'Вор, похищающий секреты из снов, получает заказ на обратное — внедрение идеи.',
+        longDesc:'Доминик Кобб проникает в чужие сны и крадёт секреты. Невозможное задание: не украсть идею, а внедрить её. Вместе с командой он погружается в сон внутри сна внутри сна. Нолан соткал интеллектуальный блокбастер о природе реальности.',
+        cast:[{name:'Леонардо Ди Каприо',role:'Доминик Кобб',e:'🌀'},{name:'Дж. Гордон-Левитт',role:'Артур',e:'🎩'},{name:'Эллиот Пейдж',role:'Ариадна',e:'🏛️'},{name:'Том Харди',role:'Имс',e:'🎭'},{name:'Кен Ватанабэ',role:'Сайто',e:'💼'}]},
+      { title:'Схватка', year:1995, rating:'8.7', duration:'170 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BYjZjNTJlOTktNzIxZC00ZmY3LWEzMDMtMzQ1ZWJkZGM0OTQ3XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_FMjpg_UX500_.jpg',
+        desc:'Детектив и грабитель банков ведут непримиримую дуэль в ночном Лос-Анджелесе.',
+        longDesc:'Лейтенант Хэнна — лучший детектив Лос-Анджелеса. Нейл МакКоли — профессиональный грабитель без привязанностей. Двое встречаются за кофе и знают: рано или поздно придётся убивать друг друга. Мастер-класс Майкла Манна с легендарной перестрелкой.',
+        cast:[{name:'Аль Пачино',role:'Лейтенант Хэнна',e:'🚔'},{name:'Роберт Де Ниро',role:'Нейл МакКоли',e:'🔫'},{name:'Вэл Килмер',role:'Крис Шиерхерц',e:'💰'},{name:'Джон Войт',role:'Найлс',e:'🕵️'},{name:'Эшли Джадд',role:'Шарлин',e:'❤️'}]},
+      { title:'Тёмный рыцарь', year:2008, rating:'9.8', duration:'152 мин',
+        img:'https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
+        desc:'Бэтмен противостоит Джокеру — агенту хаоса, поставившему Готэм на колени.',
+        longDesc:'Готэм на пути к мирной жизни. Но появляется Джокер — террорист без плана, без прошлого, без мотива, кроме одного: доказать, что любой человек сломается. Нолан снял не просто супергеройский фильм — это моральная трагедия о границах закона.',
+        cast:[{name:'Кристиан Бэйл',role:'Бэтмен / Брюс Уэйн',e:'🦇'},{name:'Хит Леджер',role:'Джокер',e:'🃏'},{name:'Аарон Экхарт',role:'Харви Дент',e:'⚖️'},{name:'Мэгги Джилленхол',role:'Рэйчел Доус',e:'❤️'},{name:'Гэри Олдман',role:'Комиссар Гордон',e:'🚓'}]},
+    ]
+  },
+  horror: {
+    name:'Ужасы', color:'#51cf66',
+    movies:[
+      { title:'Прочь', year:2017, rating:'9.0', duration:'104 мин',
+        img:'https://image.tmdb.org/t/p/w500/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg',
+        desc:'Темнокожий парень приезжает к семье подруги и обнаруживает нечто чудовищное под маской.',
+        longDesc:'Крис едет к родителям девушки — приятная либеральная семья. Но слуги ведут себя странно, гости слишком интересуются его телом. Джордан Пил дебютировал с социальным хоррором о расизме под маской. «Оскар» за оригинальный сценарий.',
+        cast:[{name:'Дэниел Калуя',role:'Крис Вашингтон',e:'😰'},{name:'Эллисон Уильямс',role:'Роуз Армитедж',e:'😊'},{name:'Бредли Уитфорд',role:'Декан Армитедж',e:'👨‍🔬'},{name:'Кэтрин Кинер',role:'Мисси Армитедж',e:'🫖'},{name:'Лил Рел Хаури',role:'Род',e:'😅'}]},
+      { title:'Реинкарнация', year:2018, rating:'8.8', duration:'127 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BMWY5NWViYmEtMjcxMC00OWQwLWFiZGEtYWI5NmM0Y2Y1ZjhmXkEyXkFqcGdeQXVyMDM2NDM2MQ@@._V1_FMjpg_UX500_.jpg',
+        desc:'После смерти бабушки семья сталкивается с тёмным наследием, которое не отпускает их.',
+        longDesc:'Умирает бабушка семьи Грэм. Её дочь Анни — художница, создающая миниатюрные диорамы — не успевает горевать: в доме начинают происходить необъяснимые вещи. Ари Астер дебютировал с семейной трагедией, замаскированной под оккультный хоррор.',
+        cast:[{name:'Тони Коллетт',role:'Анни Грэм',e:'🎭'},{name:'Гэбриел Бирн',role:'Стив Грэм',e:'👨‍👧'},{name:'Алекс Вулф',role:'Питер',e:'😱'},{name:'Милли Шапиро',role:'Чарли',e:'👧'},{name:'Энн Дауд',role:'Джоан',e:'🕯️'}]},
+      { title:'Оно', year:2017, rating:'8.5', duration:'135 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BZDVkZmI0YzAtNzdjYi00ZjhhLWE1ODEtMWMzMWMzNDA0NmQ4XkEyXkFqcGdeQXVyNjc1NTYyMjg@._V1_FMjpg_UX500_.jpg',
+        desc:'Группа детей в маленьком городке противостоит древнему злу, принявшему образ клоуна.',
+        longDesc:'В Дерри исчезают дети. Семеро подростков — «Клуб неудачников» — решаются противостоять злу, которое просыпается каждые 27 лет в образе клоуна Пеннивайза. Андрес Мускетти верно передал атмосферу Стивена Кинга: страх детства и монстр из канализации.',
+        cast:[{name:'Билл Скарсгорд',role:'Пеннивайз / Оно',e:'🤡'},{name:'Джейден Либерхер',role:'Билл Денброу',e:'🚲'},{name:'Финн Вулфхард',role:'Ричи Тозьер',e:'🎤'},{name:'Джереми Рэй Тейлор',role:'Бен Хэнском',e:'📚'},{name:'Джек Д. Грейзер',role:'Эдди Каспбрак',e:'💊'}]},
+      { title:'Солнцестояние', year:2019, rating:'8.7', duration:'148 мин',
+        img:'https://m.media-amazon.com/images/M/MV5BMTk0NzM2ZmUtZjM5OS00YzZiLTgyZGQtNGViMjQ2NWE3YzU1XkEyXkFqcGdeQXVyMTkxNjUyNQ@@._V1_FMjpg_UX500_.jpg',
+        desc:'Пара едет на фестиваль в Швецию, где летний рай оборачивается языческим кошмаром.',
+        longDesc:'Дэни переживает трагедию и вместе с бойфрендом едет на летний фестиваль в изолированную шведскую общину. Ритуалы становятся всё темнее. Ари Астер снял медитативный хоррор — где ужас приходит не из тьмы, а с ослепительного солнечного света.',
+        cast:[{name:'Флоренс Пью',role:'Дэни Арднор',e:'🌸'},{name:'Джек Рейнор',role:'Кристиан Хьюз',e:'😶'},{name:'Вильгельм Блумгрен',role:'Пелле',e:'🌻'},{name:'Уильям Дж. Харпер',role:'Джош',e:'📓'},{name:'Элора Торкия',role:'Инга',e:'🕊️'}]},
+      { title:'Тихое место', year:2018, rating:'8.9', duration:'90 мин',
+        img:'https://image.tmdb.org/t/p/w500/nAU74GmpUk7t5iklEp3bufwDq4n.jpg',
+        desc:'Семья выживает в мире, захваченном слепыми монстрами с острейшим слухом — в полной тишине.',
+        longDesc:'Год 474-й после вторжения. Тварям достаточно звука. Семья Эббот выжила, освоив язык жестов. Мать беременна — скоро кричащий новорождённый. Красински снял минималистский хоррор почти без диалогов, где тишина — главное оружие саспенса.',
+        cast:[{name:'Эмили Блант',role:'Эвелин Эббот',e:'🤫'},{name:'Джон Красински',role:'Ли Эббот',e:'👨‍👧‍👦'},{name:'Миллисент Симмондс',role:'Риган',e:'🦻'},{name:'Ноа Джуп',role:'Маркус',e:'😶'},{name:'Кэйд Вудворд',role:'Бо',e:'👦'}]},
+    ]
+  }
+};
+
+/* ─── NAVIGATION ─── */
+function openCategory(genre) {
+  const data = GENRES[genre];
+  if (!data) return;
+
+  location.hash = genre;
+  document.documentElement.style.setProperty('--cat-color', data.color);
+  document.getElementById('cat-title-name').textContent = data.name;
+  document.getElementById('cat-count').textContent = data.movies.length + ' фильмов · ' + data.name.toUpperCase();
+  document.getElementById('breadcrumb-name').textContent = data.name;
+
+  const grid = document.getElementById('movies-grid');
+  grid.innerHTML = data.movies.map(function(m, i) {
+    return '<div class="movie-card" onclick="openModal(\'' + genre + '\',' + i + ')">' +
+      '<div class="card-shine"></div>' +
+      '<div class="poster-wrap">' +
+        '<img src="' + m.img + '" alt="' + m.title + '" loading="lazy">' +
+        '<div class="rating-badge">★ ' + m.rating + '</div>' +
+        '<div class="year-badge">' + m.year + '</div>' +
+        '<div class="poster-overlay"><span class="overlay-hint">Подробнее</span></div>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div class="movie-title">' + m.title + '</div>' +
+        '<div class="movie-desc">' + m.desc + '</div>' +
+        '<button class="watch-btn">▶ Смотреть</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var homePage = document.getElementById('home-page');
+  var catPage  = document.getElementById('category-page');
+  var backBar  = document.getElementById('back-bar');
+
+  homePage.classList.add('page-exit');
+  setTimeout(function() {
+    homePage.style.display = 'none';
+    homePage.classList.remove('page-exit');
+    catPage.style.display = 'block';
+    backBar.classList.add('visible');
+    catPage.classList.add('page-enter');
+    setTimeout(function(){ catPage.classList.remove('page-enter'); }, 500);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 260);
+}
+
+function goHome() {
+  closeModal();
+
+  var homePage = document.getElementById('home-page');
+  var catPage  = document.getElementById('category-page');
+  var backBar  = document.getElementById('back-bar');
+
+  location.hash = '';
+
+  catPage.classList.add('page-exit');
+  setTimeout(function() {
+    catPage.style.display = 'none';
+    backBar.classList.remove('visible');
+    catPage.classList.remove('page-exit');
+    homePage.style.display = 'flex';
+    homePage.classList.add('page-enter');
+    setTimeout(function(){ homePage.classList.remove('page-enter'); }, 500);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 260);
+}
+
+/* ─── MODAL ─── */
+function openModal(genre, index) {
+  var data  = GENRES[genre];
+  var movie = data.movies[index];
+  if (!movie) return;
+
+  document.documentElement.style.setProperty('--cat-color', data.color);
+  document.getElementById('m-genre').textContent     = data.name.toUpperCase();
+  document.getElementById('m-title').textContent     = movie.title;
+  document.getElementById('m-rating').textContent    = '★ ' + movie.rating;
+  document.getElementById('m-year').textContent      = movie.year;
+  document.getElementById('m-duration').textContent  = movie.duration;
+  document.getElementById('m-desc-short').textContent = movie.desc;
+  document.getElementById('m-desc-long').textContent  = movie.longDesc;
+  document.getElementById('m-poster').src            = movie.img;
+  document.getElementById('m-poster').alt            = movie.title;
+
+  document.getElementById('m-cast').innerHTML = movie.cast.map(function(a) {
+    return '<div class="cast-card">' +
+      '<div class="cast-avatar">' + a.e + '</div>' +
+      '<div class="cast-name">'  + a.name + '</div>' +
+      '<div class="cast-role">'  + a.role + '</div>' +
+    '</div>';
+  }).join('');
+
+  var overlay = document.getElementById('modal-overlay');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ─── HASH ROUTING ─── */
+function handleHash() {
+  var hash = location.hash.replace('#', '');
+  var homePage = document.getElementById('home-page');
+  var catPage  = document.getElementById('category-page');
+  var backBar  = document.getElementById('back-bar');
+
+  if (hash && GENRES[hash]) {
+    homePage.style.display = 'none';
+    catPage.style.display  = 'block';
+    backBar.classList.add('visible');
+    openCategory(hash);
+  } else {
+    homePage.style.display = 'flex';
+    catPage.style.display  = 'none';
+    backBar.classList.remove('visible');
+  }
+}
+
+window.addEventListener('hashchange', handleHash);
+window.addEventListener('load', handleHash);
+
+/* ─── MOUSE EFFECTS ─── */
+document.addEventListener('mousemove', function(e) {
+  var hero = document.querySelector('.hero-bg');
+  if (!hero) return;
+  var x = (e.clientX / window.innerWidth)  * 100;
+  var y = (e.clientY / window.innerHeight) * 100;
+  hero.style.background =
+    'radial-gradient(ellipse 60% 50% at ' + x + '% ' + y + '%, rgba(232,176,75,0.1) 0%, transparent 70%),' +
+    'radial-gradient(ellipse 40% 40% at 80% 70%, rgba(255,77,109,0.06) 0%, transparent 60%),' +
+    'radial-gradient(ellipse 40% 40% at 20% 80%, rgba(74,171,247,0.05) 0%, transparent 60%)';
+});
+
+document.addEventListener('mousemove', function(e) {
+  document.querySelectorAll('.movie-card').forEach(function(card) {
+    if (!card.matches(':hover')) return;
+    var r  = card.getBoundingClientRect();
+    var rx = ((e.clientY - r.top)  / r.height - 0.5) * 7;
+    var ry = ((e.clientX - r.left) / r.width  - 0.5) * -7;
+    card.style.transform = 'translateY(-10px) scale(1.025) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+  });
+});
+
+/* ─── PAYMENT FUNCTIONS ─── */
+function openPayment() {
+  var homePage    = document.getElementById('home-page');
+  var payPage     = document.getElementById('payment-page');
+  var backBar     = document.getElementById('back-bar');
+
+  location.hash = 'payment';
+
+  homePage.classList.add('page-exit');
+  setTimeout(function() {
+    homePage.style.display = 'none';
+    homePage.classList.remove('page-exit');
+    payPage.style.display = 'block';
+    backBar.classList.remove('visible');
+    payPage.classList.add('page-enter');
+    setTimeout(function() { payPage.classList.remove('page-enter'); }, 500);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 260);
+}
+
+function closePayment() {
+  var homePage = document.getElementById('home-page');
+  var payPage  = document.getElementById('payment-page');
+
+  location.hash = '';
+
+  // reset selections
+  document.querySelectorAll('.pay-card').forEach(function(c) { c.classList.remove('selected'); });
+  document.getElementById('pay-submit-btn').classList.remove('active');
+
+  payPage.classList.add('page-exit');
+  setTimeout(function() {
+    payPage.style.display = 'none';
+    payPage.classList.remove('page-exit');
+    homePage.style.display = 'flex';
+    homePage.classList.add('page-enter');
+    setTimeout(function() { homePage.classList.remove('page-enter'); }, 500);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 260);
+}
+
+function selectMethod(el) {
+  // deselect all
+  document.querySelectorAll('.pay-card').forEach(function(c) { c.classList.remove('selected'); });
+  // select clicked
+  el.classList.add('selected');
+  // activate submit button
+  document.getElementById('pay-submit-btn').classList.add('active');
+}
+
+function submitPayment() {
+  var btn = document.getElementById('pay-submit-btn');
+  if (!btn.classList.contains('active')) return;
+
+  // animate button
+  btn.textContent = '⏳ Обработка...';
+  btn.style.opacity = '0.7';
+  btn.style.pointerEvents = 'none';
+
+  setTimeout(function() {
+    btn.textContent = 'Оплатить 99 ₽';
+    btn.style.opacity = '';
+    btn.style.pointerEvents = '';
+
+    // show success
+    var overlay = document.getElementById('success-overlay');
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }, 1800);
+}
+
+function closeSuccess() {
+  var overlay = document.getElementById('success-overlay');
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+
+  // reset selections
+  document.querySelectorAll('.pay-card').forEach(function(c) { c.classList.remove('selected'); });
+  document.getElementById('pay-submit-btn').classList.remove('active');
+
+  // go home
+  closePayment();
+}
+
+// handle hash for payment page
+var _origHandleHash = handleHash;
+handleHash = function() {
+  if (location.hash === '#payment') {
+    document.getElementById('home-page').style.display = 'none';
+    document.getElementById('category-page').style.display = 'none';
+    document.getElementById('payment-page').style.display = 'block';
+    document.getElementById('back-bar').classList.remove('visible');
+    return;
+  }
+  document.getElementById('payment-page').style.display = 'none';
+  _origHandleHash();
+};
+</script>
+</body>
+</html>
